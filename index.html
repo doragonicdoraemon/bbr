@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Test Breakout</title>
+    <style>
+        /* 画面を真っ赤にして、読み込めてるか一目でわかるようにするよ！ */
+        body { background: red; margin: 0; overflow: hidden; touch-action: none; }
+        canvas { background: black; display: block; margin: 20px auto; border: 5px solid white; width: 90%; }
+        h1 { color: white; text-align: center; font-size: 20px; }
+    </style>
+</head>
+<body>
+    <h1>これが表示されたらファイルは読み込めてるよ！</h1>
+    <canvas id="gameCanvas" width="360" height="400"></canvas>
+
+<script>
+    // Supabaseの処理を全部消した「絶対に動くはずのコード」だよ！
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+    let x = 180, y = 300, dx = 2, dy = -2;
+    let paddleX = 140, paddleWidth = 80;
+
+    // タッチ操作
+    canvas.addEventListener("touchmove", (e) => {
+        const rect = canvas.getBoundingClientRect();
+        paddleX = (e.touches[0].clientX - rect.left) * (canvas.width / rect.width) - paddleWidth / 2;
+    }, {passive: false});
+
+    function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        
+        // ボール
+        ctx.beginPath(); ctx.arc(x, y, 10, 0, Math.PI*2);
+        ctx.fillStyle = "yellow"; ctx.fill(); ctx.closePath();
+
+        // パドル
+        ctx.fillStyle = "white";
+        ctx.fillRect(paddleX, canvas.height-20, paddleWidth, 10);
+
+        // 跳ね返り
+        if(x + dx > canvas.width || x + dx < 0) dx = -dx;
+        if(y + dy < 0) dy = -dy;
+        if(y + dy > canvas.height-20 && x > paddleX && x < paddleX + paddleWidth) dy = -dy;
+        if(y + dy > canvas.height) { x = 180; y = 300; } // 落ちたら真ん中に戻る
+
+        x += dx; y += dy;
+        requestAnimationFrame(draw);
+    }
+    draw();
+</script>
+</body>
+</html>
